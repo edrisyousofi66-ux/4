@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function admin() { return signedIn() && request.auth.token.admin == true; }
+    match /rates_latest/{doc} { allow read: if true; allow write: if false; }
+    match /rate_history/{doc} { allow read: if true; allow write: if false; }
+    match /ads/{ad} { allow read: if resource.data.active == true && resource.data.approved == true; allow write: if admin(); }
+    match /sources/{id} { allow read: if admin(); allow write: if admin(); }
+    match /raw_messages/{id} { allow read, write: if admin(); }
+    match /rate_candidates/{id} { allow read, write: if admin(); }
+    match /review_queue/{id} { allow read, write: if admin(); }
+    match /users/{uid} { allow read, write: if signedIn() && request.auth.uid == uid; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

@@ -1,0 +1,11 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rate_now/features/settings/providers/settings_providers.dart';
+import 'package:rate_now/l10n/app_locale.dart';
+import 'package:rate_now/l10n/app_strings.dart';
+
+class SettingsPage extends ConsumerWidget { const SettingsPage({super.key});
+ @override Widget build(BuildContext context,WidgetRef ref){final s=context.s;final locale=ref.watch(appLocaleProvider);final mode=ref.watch(themeModeProvider);final options=< (ThemeMode,String)>[(ThemeMode.system,s.themeSystem),(ThemeMode.light,s.themeLight),(ThemeMode.dark,s.themeDark)];
+ return Scaffold(appBar:AppBar(title:Text(s.settingsTitle)),body:ListView(padding:const EdgeInsets.only(bottom:24),children:[_SectionTitle(s.languageLabel),for(final l in AppLocale.values)_ChoiceTile(title:l.nativeName,selected:l==locale,onTap:()=>ref.read(appLocaleProvider.notifier).select(l)),const Divider(height:32),_SectionTitle(s.themeLabel),for(final o in options)_ChoiceTile(title:o.$2,selected:o.$1==mode,onTap:()=>ref.read(themeModeProvider.notifier).select(o.$1)),const Divider(height:32),const ListTile(leading:Icon(Icons.campaign_outlined),title:Text('درخواست تبلیغات'),subtitle:Text('WhatsApp: +93730334617')),ListTile(leading:const Icon(Icons.person_outline),title:const Text('درباره سازنده'),subtitle:const Text('EDRIS YOUSOFI · طراح و توسعه‌دهنده RATE NOW'),onTap:()=>showAboutDialog(context:context,applicationName:'RATE NOW',applicationVersion:'1.0.0',applicationLegalese:'طراح و توسعه‌دهنده: EDRIS YOUSOFI\nادریس یوسفی\n\nنرخ‌ها فقط پس از تأیید منبع منتشر می‌شوند.')) ]));}}
+class _SectionTitle extends StatelessWidget{const _SectionTitle(this.text);final String text;@override Widget build(BuildContext context)=>Padding(padding:const EdgeInsets.fromLTRB(16,8,16,4),child:Text(text,style:Theme.of(context).textTheme.titleSmall?.copyWith(color:Theme.of(context).colorScheme.primary,fontWeight:FontWeight.w700)));}
+class _ChoiceTile extends StatelessWidget{const _ChoiceTile({required this.title,required this.selected,required this.onTap});final String title;final bool selected;final VoidCallback onTap;@override Widget build(BuildContext context)=>ListTile(title:Text(title),selected:selected,trailing:selected?const Icon(Icons.check):null,onTap:onTap);}

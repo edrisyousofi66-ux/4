@@ -1,0 +1,14 @@
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.env
+control-center/node_modules/
+control-center/dist/
+functions/node_modules/
+functions/lib/
+android/local.properties
+android/key.properties
+*.jks
+*.keystore
