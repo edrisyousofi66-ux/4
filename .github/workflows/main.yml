@@ -1,0 +1,94 @@
+name: RATE NOW Android Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get Project
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Flutter Version
+        run: flutter --version
+
+      - name: Generate Android Platform
+        run: flutter create --platforms=android --org com.ratenow .
+
+      - name: Enable Android Desugaring
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          groovy = Path("android/app/build.gradle")
+          kotlin = Path("android/app/build.gradle.kts")
+
+          if kotlin.exists():
+              path = kotlin
+              option = "isCoreLibraryDesugaringEnabled = true"
+              dependency = 'coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")'
+          elif groovy.exists():
+              path = groovy
+              option = "coreLibraryDesugaringEnabled true"
+              dependency = "coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.4'"
+          else:
+              raise SystemExit("Android Gradle file not found")
+
+          content = path.read_text()
+
+          if not re.search(r"coreLibraryDesugaringEnabled|isCoreLibraryDesugaringEnabled", content):
+              match = re.search(r"compileOptions\s*\{", content)
+              if not match:
+                  raise SystemExit("compileOptions block not found")
+              pos = match.end()
+              content = content[:pos] + "\n        " + option + content[pos:]
+
+          if "desugar_jdk_libs" not in content:
+              match = re.search(r"dependencies\s*\{", content)
+              if match:
+                  pos = match.end()
+                  content = content[:pos] + "\n    " + dependency + content[pos:]
+              else:
+                  content += "\n\ndependencies {\n    " + dependency + "\n}\n"
+
+          path.write_text(content)
+          print("Desugaring configured successfully")
+          PY
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Analyze Project
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Run Tests
+        run: flutter test
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: RATE-NOW-APK
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 7
