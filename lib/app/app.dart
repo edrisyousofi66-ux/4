@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rate_now/app/router.dart';
@@ -24,6 +25,7 @@ class RateNowApp extends ConsumerWidget {
       supportedLocales: AppLocale.supportedLocales,
       localizationsDelegates: const [
         AppStrings.delegate,
+        PashtoCupertinoDelegate(),
         ...GlobalMaterialLocalizations.delegates,
       ],
       theme: AppTheme.light(),
@@ -32,4 +34,23 @@ class RateNowApp extends ConsumerWidget {
       routerConfig: router,
     );
   }
+}
+
+/// Provides fallback Cupertino localization for Pashto.
+class PashtoCupertinoDelegate
+    extends LocalizationsDelegate<CupertinoLocalizations> {
+  const PashtoCupertinoDelegate();
+
+  @override
+  bool isSupported(Locale locale) => locale.languageCode == 'ps';
+
+  @override
+  Future<CupertinoLocalizations> load(Locale locale) {
+    return GlobalCupertinoLocalizations.delegate.load(
+      const Locale('en'),
+    );
+  }
+
+  @override
+  bool shouldReload(PashtoCupertinoDelegate old) => false;
 }
